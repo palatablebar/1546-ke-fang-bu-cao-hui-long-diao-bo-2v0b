@@ -62,7 +62,8 @@ def rows_for(plan, scored, vectors):
         else:
             driver = ' · '.join(f'{amount:+.2f}' for amount in point.contributions)
         interval = ('–' if job.lower is None else f'{job.lower:.2f}–{job.upper:.2f}')
-        order.append({'key': job.key, 'zone': job.cohort, 'estimate': job.estimate, 'interval': interval,
+        order.append({'key': job.key, 'zone': job.cohort, 'shift_day': by_key[job.key].day,
+                      'estimate': job.estimate, 'interval': interval,
                       'state': job.state, 'cost': job.cost, 'reason': job.reason, 'evidence': job.summary,
                       'drivers': driver, 'missing': len(point.missing), 'hits': list(job.rule_hits),
                       'measurements': dict(zip(('checked_out', 'on_hand', 'truck_eta', 'towel_issue', 'wash_reject', 'concert_rooms'), point.input_values, strict=True)),
@@ -119,7 +120,8 @@ def execute(documents, capacity=12, mode='balanced', *, as_of=96):
     ]
     vectors = {item.key: item for item in features.live}
     row_list = rows_for(allocation, scored, vectors)
-    operating_rows = dispatch_service.operating_ledger(row_list)
+    # 班次链一次性结算：调拨清册与门店余量视图同源，保证两者完全一致。
+    operating_rows, store_balances = dispatch_service.settle_ledger(row_list)
     overtime = calibration_service.boundary_diagnostics(evaluated, 95)
     sector = calibration_service.sector_replay(evaluated, 95)
     operating_shift = monitor_service.shop_floor_shift(features.train, features.live)
@@ -139,6 +141,8 @@ def execute(documents, capacity=12, mode='balanced', *, as_of=96):
     ]
     details[6]['operating_rows'] = operating_rows
     details[6]['operating_title'] = '整笼调拨单'
+    details[6]['store_balances'] = store_balances
+    details[6]['store_balance_title'] = '门店班次余量台账'
     points = [{'label': row['key'], 'value': row['estimate'], 'state': row['state'], 'zone': row['zone'],
                'upper': row['interval'], 'cost': row['cost']} for row in sorted(row_list, key=lambda row: row['key'])]
     def estimate(vector):

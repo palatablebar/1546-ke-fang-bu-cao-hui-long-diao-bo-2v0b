@@ -129,6 +129,13 @@ function showDetail() {
         }});
         card.append(plan);
     }
+    if (panel.store_balances?.length) {
+        const ledgerPanel = node('details',undefined,'rejected');
+        ledgerPanel.open = true;
+        ledgerPanel.append(node('summary',`${panel.store_balance_title} · ${panel.store_balances.length} 条`));
+        showTables(ledgerPanel,panel.store_balances);
+        card.append(ledgerPanel);
+    }
     showTables(card,panel.records);
     if (panel.errors.length > 0) {
         const rejected = node('details',undefined,'rejected');

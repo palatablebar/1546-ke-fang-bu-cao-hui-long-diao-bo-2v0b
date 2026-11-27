@@ -1,9 +1,10 @@
 from linenroute.pipeline import preview
 from linenroute.laundry_transfer.service import operating_ledger
+from linenroute.laundry_transfer.shift_ledger import store_balance_summary
 
 
-def note(key, measures, *, zone='甲区', state='已分派', estimate=0, hits=(), missing=()):
-    return {'key':key,'zone':zone,'state':state,'estimate':estimate,'hits':hits,
+def note(key, measures, *, zone='甲区', state='已分派', estimate=0, hits=(), missing=(), day=88):
+    return {'key':key,'zone':zone,'shift_day':day,'state':state,'estimate':estimate,'hits':hits,
             'unmeasured':missing,'measurements':dict(zip(('checked_out', 'on_hand', 'truck_eta', 'towel_issue', 'wash_reject', 'concert_rooms'),measures,strict=True))}
 
 

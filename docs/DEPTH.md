@@ -16,6 +16,7 @@ AI/ML · 传统ML · 中型
 | M6 | 入住分组 | 差异定位和外推审查 | `src/linenroute/occupancy_shift/service.py` | `tests/test_occupancy_shift.py` |
 | M7 | 调拨安排 | 硬规则与额度分配 | `src/linenroute/laundry_transfer/service.py` | `tests/test_laundry_transfer.py` |
 | M8 | 出车清单 | 单据及额度证据 | `src/linenroute/linen_manifest/service.py` | `tests/test_linen_manifest.py` |
+| M9 | 班次余额台账 | 跨班库存余额与整笼调拨 | `src/linenroute/laundry_transfer/shift_ledger.py` | `tests/test_shift_ledger.py` |
 
 ## 深度登记
 
@@ -30,3 +31,8 @@ AI/ML · 传统ML · 中型
 | TRAP-44 | 校准样本不足 | 分派前转人工判读并保留原因 | `src/linenroute/loss_coverage/service.py` | `tests/test_loss_coverage.py::test_empty_calibration_requires_review` |
 | TRAP-53 | 单条推断与混批 | 复用冻结参数，各条估计完全一致 | `src/linenroute/swap_quantiles/service.py` | `tests/test_swap_quantiles.py::test_input_batch_invariance` |
 | TRAP-54 | 特征版本与模型不配对 | 拒绝继续推断并要求重拟合 | `src/linenroute/swap_quantiles/service.py` | `tests/test_swap_quantiles.py::test_mismatched_model_input_version_fails` |
+| TRAP-61 | 同店多班共享一批净布草 | 前班承诺逐班扣减，后班不重复承诺 | `src/linenroute/laundry_transfer/shift_ledger.py` | `tests/test_shift_ledger.py::test_same_store_later_shift_cannot_repromise_committed_stock` |
+| TRAP-62 | 团房预留跨班变化 | 加码补留、回落释放，按余额调整 | `src/linenroute/laundry_transfer/shift_ledger.py` | `tests/test_shift_ledger.py::test_group_reservation_carries_over_and_releases_when_booking_drops` |
+| TRAP-63 | 班次先后无法确定 | 同店同工日多单转人工，不自动外拨 | `src/linenroute/laundry_transfer/shift_ledger.py` | `tests/test_shift_ledger.py::test_same_day_same_store_shifts_go_manual_without_auto_transfer` |
+| TRAP-64 | 库存余额回填训练 | 台账在推断下游只读当班量测，特征戳不变 | `src/linenroute/pipeline.py` | `tests/test_shift_ledger.py::test_inventory_balance_never_backfills_training_features` |
+| TRAP-65 | 单据顺序影响调拨 | 稳定业务键排序，换序重算余量与调拨单一致 | `src/linenroute/laundry_transfer/shift_ledger.py` | `tests/test_shift_ledger.py::test_full_pipeline_ledger_is_order_invariant` |
